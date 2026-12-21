@@ -8,7 +8,7 @@ from constants import (
 )
 from figures import Figure
 from board import Board
-from ui import draw_board_border, draw_figure, draw_score
+from ui import draw_board_border, draw_figure, draw_score, draw_next_figure
 
 pg.init()
 screen = pg.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -19,6 +19,7 @@ font = pg.font.SysFont('arial', 24, bold=True)
 def main():
     board = Board()
     figure = Figure()
+    next_figure = Figure()
     fall_timer = 0
     score = 0
     level = 1
@@ -59,16 +60,19 @@ def main():
                     if lines > 0:
                         score += lines * 100 * level
                         level += lines
-                    figure = Figure()
+                    
+                    figure = next_figure
+                    next_figure = Figure()
+                    
                     if not board.is_valid(figure):
                         game_over = True
 
-        # Отрисовка
         draw_board_border(screen)
         board.draw(screen)
         if not game_over:
             draw_figure(screen, figure)
         draw_score(screen, score, level, font)
+        draw_next_figure(screen, next_figure, font)
 
         if game_over:
             text = font.render("GAME OVER", True, (255, 50, 50))
