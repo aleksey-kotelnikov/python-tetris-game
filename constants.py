@@ -36,3 +36,8 @@ FIGURES = {
 
 FPS = 60
 FALL_SPEED = 30  # Кадров на одну клетку
+
+# Область для предпросмотра следующей фигуры
+NEXT_X = BOARD_X + BOARD_WIDTH * BLOCK_SIZE + 20
+NEXT_Y = 200
+NEXT_BOX_SIZE = 4 * BLOCK_SIZE
