@@ -15,6 +15,7 @@ screen = pg.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pg.display.set_caption("Tetris")
 clock = pg.time.Clock()
 font = pg.font.SysFont('arial', 24, bold=True)
+pause_font = pg.font.SysFont('arial', 60, bold=True)
 
 def main():
     board = Board()
@@ -24,6 +25,7 @@ def main():
     score = 0
     level = 1
     game_over = False
+    is_paused = False
 
     while True:
         screen.fill(BLACK)
@@ -32,23 +34,27 @@ def main():
             if event.type == pg.QUIT:
                 pg.quit()
                 sys.exit()
-            if event.type == pg.KEYDOWN and not game_over:
-                if event.key == pg.K_LEFT:
-                    if board.is_valid(figure, new_x=figure.x - 1):
-                        figure.x -= 1
-                elif event.key == pg.K_RIGHT:
-                    if board.is_valid(figure, new_x=figure.x + 1):
-                        figure.x += 1
-                elif event.key == pg.K_DOWN:
-                    if board.is_valid(figure, new_y=figure.y + 1):
-                        figure.y += 1
-                        score += 1
-                elif event.key == pg.K_UP:
-                    rotated = figure.get_rotated()
-                    if board.is_valid(figure, new_matrix=rotated):
-                        figure.matrix = rotated
+            if event.type == pg.KEYDOWN:
+                if event.key == pg.K_SPACE and not game_over:
+                    is_paused = not is_paused
+                
+                if not game_over and not is_paused:
+                    if event.key == pg.K_LEFT:
+                        if board.is_valid(figure, new_x=figure.x - 1):
+                            figure.x -= 1
+                    elif event.key == pg.K_RIGHT:
+                        if board.is_valid(figure, new_x=figure.x + 1):
+                            figure.x += 1
+                    elif event.key == pg.K_DOWN:
+                        if board.is_valid(figure, new_y=figure.y + 1):
+                            figure.y += 1
+                            score += 1
+                    elif event.key == pg.K_UP:
+                        rotated = figure.get_rotated()
+                        if board.is_valid(figure, new_matrix=rotated):
+                            figure.matrix = rotated
 
-        if not game_over:
+        if not game_over and not is_paused:
             fall_timer += 1
             if fall_timer >= FALL_SPEED:
                 fall_timer = 0
@@ -73,6 +79,13 @@ def main():
             draw_figure(screen, figure)
         draw_score(screen, score, level, font)
         draw_next_figure(screen, next_figure, font)
+
+        if is_paused:
+            overlay = pg.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pg.SRCALPHA)
+            overlay.fill((0, 0, 0, 150))
+            screen.blit(overlay, (0, 0))
+            text = pause_font.render("PAUSED", True, WHITE)
+            screen.blit(text, text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)))
 
         if game_over:
             text = font.render("GAME OVER", True, (255, 50, 50))
