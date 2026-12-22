@@ -22,6 +22,23 @@ def draw_figure(screen, figure):
                     pg.draw.rect(screen, figure.color, (gx, gy, BLOCK_SIZE, BLOCK_SIZE))
                     pg.draw.rect(screen, (30, 30, 30), (gx, gy, BLOCK_SIZE, BLOCK_SIZE), 1)
 
+def draw_ghost(screen, figure, board):
+    """Отрисовывает тень (ghost piece) в месте падения фигуры."""
+    ghost_y = figure.y
+    while board.is_valid(figure, new_y=ghost_y + 1):
+        ghost_y += 1
+        
+    for row_i, row in enumerate(figure.matrix):
+        for col_i, val in enumerate(row):
+            if val:
+                gx = BOARD_X + (figure.x + col_i) * BLOCK_SIZE
+                gy = BOARD_Y + (ghost_y + row_i) * BLOCK_SIZE
+                if gy >= 0:
+                    ghost_surf = pg.Surface((BLOCK_SIZE, BLOCK_SIZE), pg.SRCALPHA)
+                    ghost_surf.fill((*figure.color, 60))
+                    screen.blit(ghost_surf, (gx, gy))
+                    pg.draw.rect(screen, figure.color, (gx, gy, BLOCK_SIZE, BLOCK_SIZE), 1)
+
 def draw_score(screen, score, level, font):
     """Отрисовывает счет и уровень."""
     score_text = font.render(f"Score: {score}", True, WHITE)
