@@ -4,8 +4,50 @@ import pygame as pg
 from constants import (
     SCREEN_WIDTH, SCREEN_HEIGHT, BOARD_WIDTH, BOARD_HEIGHT,
     BLOCK_SIZE, BOARD_X, BOARD_Y, BLACK, WHITE, GRAY,
-    NEXT_X, NEXT_Y, NEXT_BOX_SIZE
+    NEXT_X, NEXT_Y, NEXT_BOX_SIZE,
+    DIFFICULTY_EASY, DIFFICULTY_NORMAL, DIFFICULTY_HARD,
+    GRID_COLOR
 )
+
+def show_start_screen(screen, font):
+    """Отображает меню выбора сложности.
+    
+    Returns:
+        int: Значение FALL_SPEED для выбранной сложности.
+    """
+    title_font = pg.font.SysFont('arial', 80, bold=True)
+    text_font = pg.font.SysFont('arial', 36)
+    
+    while True:
+        screen.fill(BLACK)
+        
+        title = title_font.render("TETRIS", True, WHITE)
+        screen.blit(title, title.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 4)))
+        
+        inst = text_font.render("Choose difficulty by pressing 1, 2 or 3", True, GRAY)
+        screen.blit(inst, inst.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 60)))
+        
+        easy = text_font.render("1 - EASY", True, (0, 255, 0))
+        normal = text_font.render("2 - NORMAL", True, (255, 255, 0))
+        hard = text_font.render("3 - HARD", True, (255, 50, 50))
+        
+        screen.blit(easy, easy.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 20)))
+        screen.blit(normal, normal.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 70)))
+        screen.blit(hard, hard.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 120)))
+        
+        pg.display.update()
+        
+        for event in pg.event.get():
+            if event.type == pg.QUIT:
+                pg.quit()
+                raise SystemExit
+            if event.type == pg.KEYDOWN:
+                if event.key == pg.K_1:
+                    return DIFFICULTY_EASY
+                if event.key == pg.K_2:
+                    return DIFFICULTY_NORMAL
+                if event.key == pg.K_3:
+                    return DIFFICULTY_HARD
 
 def draw_board_border(screen):
     """Рисует рамку вокруг игрового поля."""
