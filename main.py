@@ -8,7 +8,7 @@ from constants import (
 )
 from figures import Figure
 from board import Board
-from ui import draw_board_border, draw_figure, draw_score, draw_next_figure
+from ui import draw_board_border, draw_figure, draw_score, draw_next_figure, draw_ghost
 
 pg.init()
 screen = pg.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -76,6 +76,7 @@ def main():
         draw_board_border(screen)
         board.draw(screen)
         if not game_over:
+            draw_ghost(screen, figure, board)
             draw_figure(screen, figure)
         draw_score(screen, score, level, font)
         draw_next_figure(screen, next_figure, font)
