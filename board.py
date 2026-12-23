@@ -1,6 +1,7 @@
 """Игровое поле (матрица)."""
 
-from constants import BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BOARD_X, BOARD_Y, BLACK
+import pygame as pg
+from constants import BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BOARD_X, BOARD_Y, GRID_COLOR
 
 class Board:
     def __init__(self):
@@ -48,9 +49,18 @@ class Board:
         return lines_cleared
 
     def draw(self, screen):
-        """Отрисовывает поле и фигуры."""
-        import pygame as pg
-        from constants import BOARD_X, BOARD_Y
+        """Отрисовывает сетку, поле и фигуры."""
+        # Рисуем сетку
+        for x in range(BOARD_WIDTH + 1):
+            pg.draw.line(screen, GRID_COLOR, 
+                         (BOARD_X + x * BLOCK_SIZE, BOARD_Y), 
+                         (BOARD_X + x * BLOCK_SIZE, BOARD_Y + BOARD_HEIGHT * BLOCK_SIZE))
+        for y in range(BOARD_HEIGHT + 1):
+            pg.draw.line(screen, GRID_COLOR, 
+                         (BOARD_X, BOARD_Y + y * BLOCK_SIZE), 
+                         (BOARD_X + BOARD_WIDTH * BLOCK_SIZE, BOARD_Y + y * BLOCK_SIZE))
+
+        # Рисуем зафиксированные блоки
         for y, row in enumerate(self.grid):
             for x, color in enumerate(row):
                 if color:
