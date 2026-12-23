@@ -47,3 +47,8 @@ BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 GRAY = (50, 50, 50)
 GRID_COLOR = (25, 25, 25)
+
+# Настройки сложности (скорость падения)
+DIFFICULTY_EASY = 45
+DIFFICULTY_NORMAL = 30
+DIFFICULTY_HARD = 15
