@@ -41,3 +41,9 @@ FALL_SPEED = 30  # Кадров на одну клетку
 NEXT_X = BOARD_X + BOARD_WIDTH * BLOCK_SIZE + 20
 NEXT_Y = 200
 NEXT_BOX_SIZE = 4 * BLOCK_SIZE
+
+# Цвет линий сетки
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+GRAY = (50, 50, 50)
+GRID_COLOR = (25, 25, 25)
