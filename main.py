@@ -3,12 +3,15 @@
 import pygame as pg
 import sys
 from constants import (
-    SCREEN_WIDTH, SCREEN_HEIGHT, BLACK, WHITE, FPS, FALL_SPEED,
+    SCREEN_WIDTH, SCREEN_HEIGHT, BLACK, WHITE, FPS,
     BOARD_X, BOARD_Y, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE
 )
 from figures import Figure
 from board import Board
-from ui import draw_board_border, draw_figure, draw_score, draw_next_figure, draw_ghost
+from ui import (
+    draw_board_border, draw_figure, draw_score, 
+    draw_next_figure, draw_ghost, show_start_screen
+)
 
 pg.init()
 screen = pg.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -18,6 +21,8 @@ font = pg.font.SysFont('arial', 24, bold=True)
 pause_font = pg.font.SysFont('arial', 60, bold=True)
 
 def main():
+    fall_speed = show_start_screen(screen, font)
+    
     board = Board()
     figure = Figure()
     next_figure = Figure()
@@ -56,7 +61,7 @@ def main():
 
         if not game_over and not is_paused:
             fall_timer += 1
-            if fall_timer >= FALL_SPEED:
+            if fall_timer >= fall_speed:
                 fall_timer = 0
                 if board.is_valid(figure, new_y=figure.y + 1):
                     figure.y += 1
