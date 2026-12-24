@@ -1,7 +1,7 @@
 """Игровое поле (матрица)."""
 
 import pygame as pg
-from constants import BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BOARD_X, BOARD_Y, GRID_COLOR
+from constants import BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BOARD_X, BOARD_Y, GRID_COLOR, BOMB_RADIUS
 
 class Board:
     def __init__(self):
@@ -26,6 +26,9 @@ class Board:
 
     def lock(self, figure):
         """Фиксирует фигуру на поле."""
+        if figure.is_bomb:
+            self.explode(figure.x, figure.y)
+            return
         for row_i, row in enumerate(figure.matrix):
             for col_i, val in enumerate(row):
                 if val:
@@ -33,6 +36,13 @@ class Board:
                     gy = figure.y + row_i
                     if gy >= 0:
                         self.grid[gy][gx] = figure.color
+
+    def explode(self, bx, by):
+        """Взрывает блоки вокруг бомбы в радиусе BOMB_RADIUS."""
+        for y in range(by - BOMB_RADIUS, by + BOMB_RADIUS + 1):
+            for x in range(bx - BOMB_RADIUS, bx + BOMB_RADIUS + 1):
+                if 0 <= y < BOARD_HEIGHT and 0 <= x < BOARD_WIDTH:
+                    self.grid[y][x] = None
 
     def clear_lines(self):
         """Удаляет заполненные линии и возвращает их количество."""
@@ -49,8 +59,7 @@ class Board:
         return lines_cleared
 
     def draw(self, screen):
-        """Отрисовывает сетку, поле и фигуры."""
-        # Рисуем сетку
+        """Отрисовывает сетку и поле."""
         for x in range(BOARD_WIDTH + 1):
             pg.draw.line(screen, GRID_COLOR, 
                          (BOARD_X + x * BLOCK_SIZE, BOARD_Y), 
@@ -60,7 +69,6 @@ class Board:
                          (BOARD_X, BOARD_Y + y * BLOCK_SIZE), 
                          (BOARD_X + BOARD_WIDTH * BLOCK_SIZE, BOARD_Y + y * BLOCK_SIZE))
 
-        # Рисуем зафиксированные блоки
         for y, row in enumerate(self.grid):
             for x, color in enumerate(row):
                 if color:
