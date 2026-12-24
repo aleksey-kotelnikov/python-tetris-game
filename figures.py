@@ -1,13 +1,20 @@
 """Класс фигуры тетриса."""
 
 import random
-from constants import FIGURES, COLORS, BOARD_WIDTH
+from constants import FIGURES, COLORS, BOARD_WIDTH, BOMB_COLOR
 
 class Figure:
-    def __init__(self):
-        self.type = random.choice(list(FIGURES.keys()))
-        self.matrix = [row[:] for row in FIGURES[self.type]]
-        self.color = COLORS[self.type]
+    def __init__(self, is_bomb=False):
+        self.is_bomb = is_bomb
+        if is_bomb:
+            self.type = 'BOMB'
+            self.matrix = [[1]]
+            self.color = BOMB_COLOR
+        else:
+            self.type = random.choice(list(FIGURES.keys()))
+            self.matrix = [row[:] for row in FIGURES[self.type]]
+            self.color = COLORS[self.type]
+        
         self.x = BOARD_WIDTH // 2 - len(self.matrix[0]) // 2
         self.y = -1
 
