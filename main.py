@@ -2,9 +2,10 @@
 
 import pygame as pg
 import sys
+import random
 from constants import (
     SCREEN_WIDTH, SCREEN_HEIGHT, BLACK, WHITE, FPS,
-    BOARD_X, BOARD_Y, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE
+    BOARD_X, BOARD_Y, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BOMB_CHANCE
 )
 from figures import Figure
 from board import Board
@@ -20,12 +21,18 @@ clock = pg.time.Clock()
 font = pg.font.SysFont('arial', 24, bold=True)
 pause_font = pg.font.SysFont('arial', 60, bold=True)
 
+def create_figure():
+    """Создает обычную фигуру или бомбу с вероятностью BOMB_CHANCE%."""
+    if random.randint(1, 100) <= BOMB_CHANCE:
+        return Figure(is_bomb=True)
+    return Figure()
+
 def main():
     fall_speed = show_start_screen(screen, font)
     
     board = Board()
-    figure = Figure()
-    next_figure = Figure()
+    figure = create_figure()
+    next_figure = create_figure()
     fall_timer = 0
     score = 0
     level = 1
@@ -55,9 +62,10 @@ def main():
                             figure.y += 1
                             score += 1
                     elif event.key == pg.K_UP:
-                        rotated = figure.get_rotated()
-                        if board.is_valid(figure, new_matrix=rotated):
-                            figure.matrix = rotated
+                        if not figure.is_bomb:
+                            rotated = figure.get_rotated()
+                            if board.is_valid(figure, new_matrix=rotated):
+                                figure.matrix = rotated
 
         if not game_over and not is_paused:
             fall_timer += 1
@@ -73,7 +81,7 @@ def main():
                         level += lines
                     
                     figure = next_figure
-                    next_figure = Figure()
+                    next_figure = create_figure()
                     
                     if not board.is_valid(figure):
                         game_over = True
@@ -81,7 +89,8 @@ def main():
         draw_board_border(screen)
         board.draw(screen)
         if not game_over:
-            draw_ghost(screen, figure, board)
+            if not figure.is_bomb:
+                draw_ghost(screen, figure, board)
             draw_figure(screen, figure)
         draw_score(screen, score, level, font)
         draw_next_figure(screen, next_figure, font)
