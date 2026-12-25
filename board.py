@@ -1,11 +1,16 @@
 """Игровое поле (матрица)."""
 
 import pygame as pg
-from constants import BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BOARD_X, BOARD_Y, GRID_COLOR, BOMB_RADIUS
+from constants import (
+    BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BOARD_X, BOARD_Y,
+    GRID_COLOR, BOMB_RADIUS, WHITE
+)
 
 class Board:
     def __init__(self):
         self.grid = [[None for _ in range(BOARD_WIDTH)] for _ in range(BOARD_HEIGHT)]
+        self.clearing_lines = []
+        self.clear_timer = 0
 
     def is_valid(self, figure, new_matrix=None, new_x=None, new_y=None):
         """Проверяет, можно ли поставить фигуру в указанные координаты."""
@@ -24,10 +29,10 @@ class Board:
                         return False
         return True
 
-    def lock(self, figure):
+    def lock(self, figure, screen=None):
         """Фиксирует фигуру на поле."""
         if figure.is_bomb:
-            self.explode(figure.x, figure.y)
+            self.explode(figure.x, figure.y, screen)
             return
         for row_i, row in enumerate(figure.matrix):
             for col_i, val in enumerate(row):
@@ -37,26 +42,40 @@ class Board:
                     if gy >= 0:
                         self.grid[gy][gx] = figure.color
 
-    def explode(self, bx, by):
+    def explode(self, bx, by, screen=None):
         """Взрывает блоки вокруг бомбы в радиусе BOMB_RADIUS."""
         for y in range(by - BOMB_RADIUS, by + BOMB_RADIUS + 1):
             for x in range(bx - BOMB_RADIUS, bx + BOMB_RADIUS + 1):
                 if 0 <= y < BOARD_HEIGHT and 0 <= x < BOARD_WIDTH:
                     self.grid[y][x] = None
+        if screen is not None:
+            from ui import shake_screen
+            shake_screen(screen)
 
-    def clear_lines(self):
-        """Удаляет заполненные линии и возвращает их количество."""
-        lines_cleared = 0
-        new_grid = []
-        for row in self.grid:
-            if all(cell is not None for cell in row):
-                lines_cleared += 1
-            else:
-                new_grid.append(row)
-        while len(new_grid) < BOARD_HEIGHT:
-            new_grid.insert(0, [None for _ in range(BOARD_WIDTH)])
-        self.grid = new_grid
-        return lines_cleared
+    def find_full_lines(self):
+        """Возвращает список индексов заполненных линий."""
+        return [i for i, row in enumerate(self.grid) if all(cell is not None for cell in row)]
+
+    def start_clear_animation(self):
+        """Запускает анимацию очистки заполненных линий."""
+        self.clearing_lines = self.find_full_lines()
+        self.clear_timer = 15
+
+    def update_clear_animation(self):
+        """Обновляет таймер анимации. Возвращает число очищенных линий."""
+        if not self.clearing_lines:
+            return 0
+        
+        self.clear_timer -= 1
+        if self.clear_timer <= 0:
+            lines = len(self.clearing_lines)
+            new_grid = [row for i, row in enumerate(self.grid) if i not in self.clearing_lines]
+            while len(new_grid) < BOARD_HEIGHT:
+                new_grid.insert(0, [None for _ in range(BOARD_WIDTH)])
+            self.grid = new_grid
+            self.clearing_lines = []
+            return lines
+        return 0
 
     def draw(self, screen):
         """Отрисовывает сетку и поле."""
@@ -72,8 +91,12 @@ class Board:
         for y, row in enumerate(self.grid):
             for x, color in enumerate(row):
                 if color:
+                    if y in self.clearing_lines and self.clear_timer % 4 < 2:
+                        draw_color = WHITE
+                    else:
+                        draw_color = color
                     pg.draw.rect(
-                        screen, color,
+                        screen, draw_color,
                         (BOARD_X + x * BLOCK_SIZE, BOARD_Y + y * BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE)
                     )
                     pg.draw.rect(
