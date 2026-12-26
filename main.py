@@ -11,7 +11,8 @@ from figures import Figure
 from board import Board
 from ui import (
     draw_board_border, draw_figure, draw_score, 
-    draw_next_figure, draw_ghost, show_start_screen
+    draw_next_figure, draw_ghost, show_start_screen,
+    create_background_particles, update_and_draw_particles
 )
 
 pg.init()
@@ -33,6 +34,7 @@ def main():
     board = Board()
     figure = create_figure()
     next_figure = create_figure()
+    particles = create_background_particles()
     fall_timer = 0
     score = 0
     level = 1
@@ -42,6 +44,7 @@ def main():
 
     while True:
         screen.fill(BLACK)
+        update_and_draw_particles(screen, particles)
 
         for event in pg.event.get():
             if event.type == pg.QUIT:
