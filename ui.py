@@ -1,12 +1,14 @@
 """Отрисовка интерфейса игры."""
 
 import pygame as pg
+import random
 from constants import (
     SCREEN_WIDTH, SCREEN_HEIGHT, BOARD_WIDTH, BOARD_HEIGHT,
     BLOCK_SIZE, BOARD_X, BOARD_Y, BLACK, WHITE, GRAY,
     NEXT_X, NEXT_Y, NEXT_BOX_SIZE,
     DIFFICULTY_EASY, DIFFICULTY_NORMAL, DIFFICULTY_HARD,
-    GRID_COLOR
+    GRID_COLOR,
+    PARTICLE_COUNT, PARTICLE_COLOR, PARTICLE_SPEED_MIN, PARTICLE_SPEED_MAX
 )
 
 def show_start_screen(screen, font):
@@ -110,3 +112,34 @@ def draw_next_figure(screen, figure, font):
                 gy = offset_y + row_i * BLOCK_SIZE
                 pg.draw.rect(screen, figure.color, (gx, gy, BLOCK_SIZE, BLOCK_SIZE))
                 pg.draw.rect(screen, (30, 30, 30), (gx, gy, BLOCK_SIZE, BLOCK_SIZE), 1)
+
+def shake_screen(screen, intensity=8, duration=10):
+    """Создает эффект тряски экрана при взрыве бомбы."""
+    for _ in range(duration):
+        dx = random.randint(-intensity, intensity)
+        dy = random.randint(-intensity, intensity)
+        
+        snapshot = screen.copy()
+        screen.fill((0, 0, 0))
+        screen.blit(snapshot, (dx, dy))
+        pg.display.update()
+        pg.time.wait(15)
+
+def create_background_particles():
+    """Создает список фоновых частиц (звёзд)."""
+    particles = []
+    for _ in range(PARTICLE_COUNT):
+        x = random.randint(0, SCREEN_WIDTH)
+        y = random.randint(0, SCREEN_HEIGHT)
+        speed = random.uniform(PARTICLE_SPEED_MIN, PARTICLE_SPEED_MAX)
+        particles.append([x, y, speed])
+    return particles
+
+def update_and_draw_particles(screen, particles):
+    """Обновляет позиции частиц и рисует их."""
+    for p in particles:
+        p[1] += p[2]
+        if p[1] > SCREEN_HEIGHT:
+            p[1] = 0
+            p[0] = random.randint(0, SCREEN_WIDTH)
+        pg.draw.circle(screen, PARTICLE_COLOR, (int(p[0]), int(p[1])), 1)
