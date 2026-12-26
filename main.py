@@ -38,6 +38,7 @@ def main():
     level = 1
     game_over = False
     is_paused = False
+    is_clearing = False
 
     while True:
         screen.fill(BLACK)
@@ -50,7 +51,7 @@ def main():
                 if event.key == pg.K_SPACE and not game_over:
                     is_paused = not is_paused
                 
-                if not game_over and not is_paused:
+                if not game_over and not is_paused and not is_clearing:
                     if event.key == pg.K_LEFT:
                         if board.is_valid(figure, new_x=figure.x - 1):
                             figure.x -= 1
@@ -68,27 +69,36 @@ def main():
                                 figure.matrix = rotated
 
         if not game_over and not is_paused:
-            fall_timer += 1
-            if fall_timer >= fall_speed:
-                fall_timer = 0
-                if board.is_valid(figure, new_y=figure.y + 1):
-                    figure.y += 1
-                else:
-                    board.lock(figure)
-                    lines = board.clear_lines()
-                    if lines > 0:
-                        score += lines * 100 * level
-                        level += lines
-                    
+            if is_clearing:
+                lines = board.update_clear_animation()
+                if lines > 0:
+                    score += lines * 100 * level
+                    level += lines
+                    is_clearing = False
                     figure = next_figure
                     next_figure = create_figure()
-                    
                     if not board.is_valid(figure):
                         game_over = True
+            else:
+                fall_timer += 1
+                if fall_timer >= fall_speed:
+                    fall_timer = 0
+                    if board.is_valid(figure, new_y=figure.y + 1):
+                        figure.y += 1
+                    else:
+                        board.lock(figure, screen)
+                        if board.find_full_lines():
+                            board.start_clear_animation()
+                            is_clearing = True
+                        else:
+                            figure = next_figure
+                            next_figure = create_figure()
+                            if not board.is_valid(figure):
+                                game_over = True
 
         draw_board_border(screen)
         board.draw(screen)
-        if not game_over:
+        if not game_over and not is_clearing:
             if not figure.is_bomb:
                 draw_ghost(screen, figure, board)
             draw_figure(screen, figure)
