@@ -41,6 +41,8 @@ def main():
     game_over = False
     is_paused = False
     is_clearing = False
+    rotate_timer = 0
+    rotate_offset = 0
 
     while True:
         screen.fill(BLACK)
@@ -70,8 +72,15 @@ def main():
                             rotated = figure.get_rotated()
                             if board.is_valid(figure, new_matrix=rotated):
                                 figure.matrix = rotated
+                                rotate_timer = 4
 
         if not game_over and not is_paused:
+            if rotate_timer > 0:
+                rotate_timer -= 1
+                rotate_offset = random.choice([-1, 1])
+            else:
+                rotate_offset = 0
+
             if is_clearing:
                 lines = board.update_clear_animation()
                 if lines > 0:
@@ -104,7 +113,9 @@ def main():
         if not game_over and not is_clearing:
             if not figure.is_bomb:
                 draw_ghost(screen, figure, board)
+            figure.x += rotate_offset
             draw_figure(screen, figure)
+            figure.x -= rotate_offset
         draw_score(screen, score, level, font)
         draw_next_figure(screen, next_figure, font)
 
