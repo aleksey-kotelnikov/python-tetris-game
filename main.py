@@ -21,6 +21,7 @@ pg.display.set_caption("Tetris")
 clock = pg.time.Clock()
 font = pg.font.SysFont('arial', 24, bold=True)
 pause_font = pg.font.SysFont('arial', 60, bold=True)
+tetris_font = pg.font.SysFont('arial', 80, bold=True)
 
 def create_figure():
     """Создает обычную фигуру или бомбу с вероятностью BOMB_CHANCE%."""
@@ -43,6 +44,7 @@ def main():
     is_clearing = False
     rotate_timer = 0
     rotate_offset = 0
+    tetris_timer = 0
 
     while True:
         screen.fill(BLACK)
@@ -81,10 +83,17 @@ def main():
             else:
                 rotate_offset = 0
 
+            if tetris_timer > 0:
+                tetris_timer -= 1
+
             if is_clearing:
                 lines = board.update_clear_animation()
                 if lines > 0:
-                    score += lines * 100 * level
+                    if lines == 4:
+                        score += lines * 100 * level * 2
+                        tetris_timer = 60
+                    else:
+                        score += lines * 100 * level
                     level += lines
                     is_clearing = False
                     figure = next_figure
@@ -118,6 +127,14 @@ def main():
             figure.x -= rotate_offset
         draw_score(screen, score, level, font)
         draw_next_figure(screen, next_figure, font)
+
+        if tetris_timer > 0:
+            text = tetris_font.render("TETRIS!", True, (255, 215, 0))
+            shadow = tetris_font.render("TETRIS!", True, (0, 0, 0))
+            rect = text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
+            shadow_rect = shadow.get_rect(center=(SCREEN_WIDTH // 2 + 4, SCREEN_HEIGHT // 2 + 4))
+            screen.blit(shadow, shadow_rect)
+            screen.blit(text, rect)
 
         if is_paused:
             overlay = pg.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pg.SRCALPHA)
