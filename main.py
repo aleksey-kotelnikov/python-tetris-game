@@ -29,6 +29,34 @@ def create_figure():
         return Figure(is_bomb=True)
     return Figure()
 
+def try_rotate(figure, board):
+    """Пытается повернуть фигуру с эффектом Wall Kick.
+    
+    Если поворот невозможен на месте, пробует сдвинуть фигуру 
+    на 1-2 клетки влево/вправо или на 1 клетку вверх.
+    
+    Returns:
+        bool: True, если поворот удался, иначе False.
+    """
+    rotated = figure.get_rotated()
+    
+    kicks = [
+        (0, 0),   # обычный поворот
+        (-1, 0),  # сдвиг влево
+        (1, 0),   # сдвиг вправо
+        (-2, 0),  # сдвиг на 2 влево
+        (2, 0),   # сдвиг на 2 вправо
+        (0, -1),  # сдвиг вверх
+    ]
+    
+    for dx, dy in kicks:
+        if board.is_valid(figure, new_matrix=rotated, new_x=figure.x + dx, new_y=figure.y + dy):
+            figure.matrix = rotated
+            figure.x += dx
+            figure.y += dy
+            return True
+    return False
+
 def main():
     fall_speed = show_start_screen(screen, font)
     
@@ -71,9 +99,7 @@ def main():
                             score += 1
                     elif event.key == pg.K_UP:
                         if not figure.is_bomb:
-                            rotated = figure.get_rotated()
-                            if board.is_valid(figure, new_matrix=rotated):
-                                figure.matrix = rotated
+                            if try_rotate(figure, board):
                                 rotate_timer = 4
 
         if not game_over and not is_paused:
