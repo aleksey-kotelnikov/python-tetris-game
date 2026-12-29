@@ -23,32 +23,18 @@ font = pg.font.SysFont('arial', 24, bold=True)
 pause_font = pg.font.SysFont('arial', 60, bold=True)
 tetris_font = pg.font.SysFont('arial', 80, bold=True)
 
-def create_figure():
+def create_figure(theme_key):
     """Создает обычную фигуру или бомбу с вероятностью BOMB_CHANCE%."""
     if random.randint(1, 100) <= BOMB_CHANCE:
-        return Figure(is_bomb=True)
-    return Figure()
+        return Figure(is_bomb=True, theme_key=theme_key)
+    return Figure(theme_key=theme_key)
 
 def try_rotate(figure, board):
-    """Пытается повернуть фигуру с эффектом Wall Kick.
-    
-    Если поворот невозможен на месте, пробует сдвинуть фигуру 
-    на 1-2 клетки влево/вправо или на 1 клетку вверх.
-    
-    Returns:
-        bool: True, если поворот удался, иначе False.
-    """
+    """Пытается повернуть фигуру с эффектом Wall Kick."""
     rotated = figure.get_rotated()
-    
     kicks = [
-        (0, 0),   # обычный поворот
-        (-1, 0),  # сдвиг влево
-        (1, 0),   # сдвиг вправо
-        (-2, 0),  # сдвиг на 2 влево
-        (2, 0),   # сдвиг на 2 вправо
-        (0, -1),  # сдвиг вверх
+        (0, 0), (-1, 0), (1, 0), (-2, 0), (2, 0), (0, -1),
     ]
-    
     for dx, dy in kicks:
         if board.is_valid(figure, new_matrix=rotated, new_x=figure.x + dx, new_y=figure.y + dy):
             figure.matrix = rotated
@@ -58,11 +44,11 @@ def try_rotate(figure, board):
     return False
 
 def main():
-    fall_speed = show_start_screen(screen, font)
+    fall_speed, theme_key = show_start_screen(screen, font)
     
     board = Board()
-    figure = create_figure()
-    next_figure = create_figure()
+    figure = create_figure(theme_key)
+    next_figure = create_figure(theme_key)
     particles = create_background_particles()
     fall_timer = 0
     score = 0
@@ -123,7 +109,7 @@ def main():
                     level += lines
                     is_clearing = False
                     figure = next_figure
-                    next_figure = create_figure()
+                    next_figure = create_figure(theme_key)
                     if not board.is_valid(figure):
                         game_over = True
             else:
@@ -139,7 +125,7 @@ def main():
                             is_clearing = True
                         else:
                             figure = next_figure
-                            next_figure = create_figure()
+                            next_figure = create_figure(theme_key)
                             if not board.is_valid(figure):
                                 game_over = True
 
